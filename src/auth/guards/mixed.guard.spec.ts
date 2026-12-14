@@ -3,7 +3,7 @@ import { ApiGuard } from './api.guard';
 import { JwtAuthGuard } from './auth.guard';
 import { MixedGuard } from './mixed.guard';
 
-type Outcome = 'pass' | 'fail' | 'throw';
+type Outcome = 'pass' | 'fail' | 'throw' | 'error';
 
 const mockFor = (outcome: Outcome) => {
   switch (outcome) {
@@ -13,6 +13,8 @@ const mockFor = (outcome: Outcome) => {
       return jest.fn().mockResolvedValue(false);
     case 'throw':
       return jest.fn().mockRejectedValue(new UnauthorizedException());
+    case 'error':
+      return jest.fn().mockRejectedValue(new Error('database unavailable'));
   }
 };
 
@@ -32,14 +34,23 @@ describe('MixedGuard', () => {
     ['pass', 'throw', true],
     ['fail', 'pass', true],
     ['fail', 'fail', false],
-    ['fail', 'throw', false],
+    ['fail', 'error', false],
     ['throw', 'pass', true],
     ['throw', 'fail', false],
-    ['throw', 'throw', false],
+    ['throw', 'error', false],
   ])('jwt %s + api %s resolves to %s', async (jwt, api, expected) => {
     const { guard } = createGuard(jwt, api);
 
     await expect(guard.canActivate(context)).resolves.toBe(expected);
+  });
+
+  it.each<[Outcome, Outcome]>([
+    ['fail', 'throw'],
+    ['throw', 'throw'],
+  ])('jwt %s + api %s rejects as unauthorized', async (jwt, api) => {
+    const { guard } = createGuard(jwt, api);
+
+    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
   it('does not consult the api-key guard when the JWT is valid', async () => {

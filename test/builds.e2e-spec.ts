@@ -155,10 +155,16 @@ describe('Builds (e2e)', () => {
         });
     });
 
+    it('401', async () => {
+      const build = await haveBuild();
+
+      return requestWithAuth(app, 'get', `/builds/${build.id}`, '').send().expect(401);
+    });
+
     it('403', async () => {
       const build = await haveBuild();
 
-      return requestWithAuth(app, 'get', `/builds/${build.id}`, '').send().expect(403);
+      return requestWithApiKey(app, 'get', `/builds/${build.id}`, '').send().expect(403);
     });
   });
 
@@ -192,10 +198,16 @@ describe('Builds (e2e)', () => {
       expect(res.body.isRunning).toBe(false);
     });
 
+    it('401', async () => {
+      const build = await haveBuild();
+
+      return requestWithAuth(app, 'patch', `/builds/${build.id}`, '').send().expect(401);
+    });
+
     it('403', async () => {
       const build = await haveBuild();
 
-      return requestWithAuth(app, 'patch', `/builds/${build.id}`, '').send().expect(403);
+      return requestWithApiKey(app, 'patch', `/builds/${build.id}`, '').send().expect(403);
     });
   });
 });

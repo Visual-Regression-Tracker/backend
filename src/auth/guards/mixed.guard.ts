@@ -1,4 +1,4 @@
-import { ExecutionContext, Injectable, CanActivate } from '@nestjs/common';
+import { ExecutionContext, Injectable, CanActivate, UnauthorizedException } from '@nestjs/common';
 import { ApiGuard } from './api.guard';
 import { JwtAuthGuard } from './auth.guard';
 
@@ -19,7 +19,10 @@ export class MixedGuard implements CanActivate {
     }
     try {
       return await this.apiGuard.canActivate(context);
-    } catch {
+    } catch (error) {
+      if (error instanceof UnauthorizedException) {
+        throw error;
+      }
       return false;
     }
   }
