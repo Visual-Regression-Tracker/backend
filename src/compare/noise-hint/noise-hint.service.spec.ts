@@ -650,7 +650,7 @@ describe('NoiseHintService.enqueue', () => {
     expect(answer.queued).toBe(1);
   });
 
-  it('analyses an id once when two requests overlap', async () => {
+  it('analyses an id once more and stores one result when a second request overlaps its pass', async () => {
     const h = build();
     h.add('a');
 
@@ -658,9 +658,10 @@ describe('NoiseHintService.enqueue', () => {
 
     expect(first.queued + second.queued).toBe(2);
     await analysed(h, 1);
-    await settled(() => h.pool.run.mock.calls.length === 1);
+    await settled(() => h.pool.run.mock.calls.length === 2);
     await new Promise((resolve) => setImmediate(resolve));
-    expect(h.pool.run).toHaveBeenCalledTimes(1);
+    expect(h.pool.run).toHaveBeenCalledTimes(2);
+    expect(resultEvents(h)).toHaveLength(1);
   });
 
   it('does not let overlapping requests exceed 256 waiting', async () => {
@@ -721,6 +722,8 @@ describe('NoiseHintService.enqueue', () => {
   });
 
   describe('with a busy worker', () => {
+    afterEach(() => jest.useRealTimers());
+
     const blocked = (h: ReturnType<typeof build>) => {
       const gate = deferred<BlurAmplitudeJobOutput>();
       h.pool.run.mockReturnValueOnce(gate.promise);
@@ -804,6 +807,29 @@ describe('NoiseHintService.enqueue', () => {
       expect(stored(h, 'a')).toMatchObject({ version: 1 });
       expect(h.pool.run).toHaveBeenCalledTimes(2);
     });
+
+    it.each<[string, (gate: ReturnType<typeof deferred<BlurAmplitudeJobOutput>>) => void]>([
+      ['finished', (gate) => gate.resolve(noiseOutput())],
+      ['crashed', (gate) => gate.reject(new Error('worker died'))],
+    ])(
+      'analyses an id again when its first pass %s and the re-request came within the same millisecond',
+      async (_, end) => {
+        jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick'], now: new Date('2026-12-19T10:00:00Z') });
+        jest.spyOn(Logger.prototype, 'error').mockImplementation();
+        const h = build();
+        h.add('a');
+        const gate = blocked(h);
+        await h.service.enqueue(['a']);
+        await settled(() => h.pool.run.mock.calls.length === 1);
+
+        await h.service.enqueue(['a']);
+        end(gate);
+
+        await settled(() => h.pool.run.mock.calls.length === 2);
+        await analysed(h, 1);
+        expect(stored(h, 'a')).toMatchObject({ version: 1, verdict: 'noise' });
+      }
+    );
 
     it('keeps the marker of a re-request made while the first pass crashed and analyses it afterwards', async () => {
       const h = build();
