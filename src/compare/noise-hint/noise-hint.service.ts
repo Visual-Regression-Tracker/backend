@@ -58,6 +58,7 @@ export class NoiseHintService implements OnApplicationBootstrap, OnApplicationSh
   private readonly queue = new Set<string>();
   private enqueuing: Promise<unknown> = Promise.resolve();
   private inFlight: string | undefined;
+  private lastRequestedAt = 0;
 
   constructor(
     private readonly prismaService: PrismaService,
@@ -211,7 +212,12 @@ export class NoiseHintService implements OnApplicationBootstrap, OnApplicationSh
     }
 
     if (accepted.length > 0) {
-      const pending: NoiseAnalysisPending = { pending: true, requestedAt: new Date().toISOString() };
+      // markers must differ, or a re-request in the same millisecond is taken for the pass already running
+      this.lastRequestedAt = Math.max(Date.now(), this.lastRequestedAt + 1);
+      const pending: NoiseAnalysisPending = {
+        pending: true,
+        requestedAt: new Date(this.lastRequestedAt).toISOString(),
+      };
       const { count } = await this.prismaService.testRun.updateMany({
         where: { id: { in: accepted }, status: TestStatus.unresolved },
         data: { noiseAnalysis: pending as unknown as Prisma.InputJsonObject },
