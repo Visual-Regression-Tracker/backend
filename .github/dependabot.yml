@@ -13,6 +13,14 @@ updates:
     ignore:
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # TypeScript 7 waits for jest-mock-extended to accept it as a peer
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # a pixelmatch major changes every project's diff results, so it moves by hand
+      - dependency-name: "pixelmatch"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/pixelmatch"
+        update-types: ["version-update:semver-major"]
     groups:
       # one PR for all minor/patch bumps
       npm-minor-patch:
