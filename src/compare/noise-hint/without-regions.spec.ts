@@ -25,7 +25,7 @@ describe('withoutRegions', () => {
     ['a number', 3],
     ['an array', []],
   ])('returns null for %s', (_, value) => {
-    expect(withoutRegions(value as unknown as NoiseAnalysisResult)).toBeNull();
+    expect(withoutRegions(value)).toBeNull();
   });
 
   it('passes the pending marker through unchanged', () => {

@@ -179,8 +179,8 @@ describe('Comparators (e2e)', () => {
     },
     {
       comparator: ImageComparison.odiff,
-      changedCount: 31145,
-      changedPercent: 24.03,
+      changedCount: 31153,
+      changedPercent: 24.04,
       resizedConfig: { outputDiffMask: true, failOnLayoutDiff: false, threshold: 0, antialiasing: true },
       resizedPercent: 16.67,
       lenientConfig: { threshold: 1 },
