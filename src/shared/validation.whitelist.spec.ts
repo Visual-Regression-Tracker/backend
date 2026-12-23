@@ -148,11 +148,11 @@ describe('global whitelist', () => {
     ['AssignRoleDto', AssignRoleDto, { id: PROJECT_ID, role: 'editor' }],
     ['ChangePasswordDto', ChangePasswordDto, { password: 'p' }],
   ] as const)('%s keeps its declared fields and drops the rest', async (_name, dto, fields) => {
-    expect(await run({ ...fields, junk: 'x' }, dto as Type<unknown>)).toEqual(fields);
+    expect(await run({ ...fields, junk: 'x' }, dto)).toEqual(fields);
   });
 
   it('leaves an array body of ids alone', async () => {
     const ids = ['a', 'b'];
-    expect(await run(ids, Array as unknown as Type<unknown>)).toBe(ids);
+    expect(await run(ids, Array)).toBe(ids);
   });
 });
