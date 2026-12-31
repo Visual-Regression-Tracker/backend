@@ -93,7 +93,7 @@
     "eslint": "^10.17.0",
     "jest": "^30.5.2",
     "prettier": "^3.10.3",
-    "prisma": "^7.10.1",
+    "prisma": "^8.0.1",
     "socket.io-client": "^4.8.4",
     "supertest": "^7.3.2",
     "ts-node": "^10.9.2",
